@@ -25,7 +25,18 @@ FLAG_ATTRS = {"units": "1", "comment": "Indicates whether a value was observed (
 
 def flag_and_flatten(stats: pd.DataFrame, was_filled: pd.DataFrame, keep_vars: list[str]) -> pd.DataFrame:
     """Restrict to `keep_vars`, add a modeled_flag per variable, and flatten
-    the 2-level (variable, stat) columns into single flat names."""
+    the 2-level (variable, stat) columns into single flat names.
+    
+    Parameters
+    ----------
+    stats : pd.DataFrame
+    was_filled : pd.DataFrame
+    keep_vars : list of strings
+
+    Returns
+    -------
+    pd.DataFrame
+    """
     stats = stats.loc[:, keep_vars].copy()
     for var in keep_vars:
         stats[(var, "modeled_flag")] = was_filled[var].astype(int)
@@ -34,8 +45,20 @@ def flag_and_flatten(stats: pd.DataFrame, was_filled: pd.DataFrame, keep_vars: l
     return stats
 
 
-def merge_ctd_dosta(ctd_flat, dosta_flat):
-    """Outer-merge flattened CTD and DOSTA tables and attach variable attributes."""
+def merge_ctd_dosta(ctd_flat: pd.DataFrame, dosta_flat: pd.DataFrame) -> xr.Dataset:
+    """Outer-merge flattened CTD and DOSTA tables and attach variable attributes.
+    
+    Parameters
+    ----------
+    ctd_flat : pd.DataFrame
+        Flattened table with CTD statistics
+    dosta_flat : pd.DataFrame
+        Flattened table with DO statistics
+
+    Returns
+    -------
+    xr.Dataset
+    """
     merged = pd.merge(ctd_flat, dosta_flat, left_index=True, right_index=True, how="outer")
     merged.index.name = "time"
     ds = merged.to_xarray()
@@ -54,8 +77,19 @@ def merge_ctd_dosta(ctd_flat, dosta_flat):
     return ds
 
 
-def save_merged_dataset(ds, path):
-    """Write a merged dataset to netCDF, with a couple of dataset-level attrs."""
+def save_merged_dataset(ds: xr.Dataset, path: str):
+    """Write a merged dataset to netCDF, with a couple of dataset-level attrs.
+    
+    Parameters
+    ----------
+    ds : xr.Dataset
+
+    path : str
+
+    Returns
+    -------
+    None
+    """
     ds.attrs.setdefault("source", "OOI GI01SUMO near-surface instrument frame (CTD + DOSTA)")
     ds.attrs.setdefault("processing", "15-minute burst median/MAD; gaps filled with linear trend + harmonic fit")
     ds.to_netcdf(path)
