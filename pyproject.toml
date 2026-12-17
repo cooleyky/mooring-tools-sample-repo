@@ -1,7 +1,7 @@
 [project]
 name = "mooring-tools"
 version = "0.1.0"
-description = "Add your description here"
+description = "Some simple scripts for practice. This description is findable by pip."
 readme = "README.md"
 authors = [
     { name = "Kylene Cooley", email = "kylene.cooley@whoi.edu" }
